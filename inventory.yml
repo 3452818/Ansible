@@ -1,0 +1,17 @@
+[all]
+10.10.0.33
+10.10.0.15
+10.10.0.21
+
+[app]
+10.10.0.15
+10.10.0.21
+
+[web]
+10.10.0.33
+
+[database]
+10.10.0.33 
+[database:vars]
+postgresql_version=12
+postgresql_data_dir=/var/lib/postgresql/data

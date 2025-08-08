@@ -1,0 +1,62 @@
+---
+
+- name: Install Docker based on OS type
+  hosts: app
+  become: yes
+  vars:
+    docker_package: ""
+  tasks:
+    - name: Determine OS family
+      set_fact:
+        os_family: "{{ ansible_os_family }}"
+
+    - name: Set Docker package for Debian-based systems
+      set_fact:
+        docker_package: "docker.io"
+      when: os_family == "Debian"
+
+    - name: Set Docker package for RedHat-based systems
+      set_fact:
+        docker_package: "docker-ce"
+      when: os_family == "RedHat"
+
+    - name: Install Docker
+      package:
+        name: "{{ docker_package }}"
+        state: present
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+- name: Install PostgreSQL
+  hosts: database
+  become: yes
+#  vars:
+#    postgresql_version: "{{ hostvars['vm1']['postgresql_version'] }}"
+#    postgresql_data_dir: "{{ hostvars['vm1']['postgresql_data_dir'] }}"
+  tasks:
+    - name: Install PostgreSQL
+      yum:
+        name: postgresql-{{ postgresql_version }}
+        state: present
+
+    - name: Config data-dir
+      file:
+        path: "{{  postgresql_data_dir  }}"
+        state: directory
+        mode: 0755
+        owner: postgres
+        group: postgres
+
+#    - name: Initialize PostgreSQL
+#      command: /usr/pgsql-{{ postgresql_version }}/bin/postgresql-{{ postgresql_version }}-setup initdb
+#      become_user: postgres
+
+    - name: Start PostgreSQL
+      service:
+        name: postgresql
+        state: started
+        enabled: yes
